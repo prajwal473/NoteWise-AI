@@ -7,6 +7,20 @@ DifficultyLevel = Literal["beginner", "intermediate", "advanced"]
 PromptStrategyId = Literal["basic", "role", "few_shot", "structured", "clear"]
 
 
+def validate_exact_five_lines(lines: list[str]) -> list[str]:
+    """Validate and normalize a summary to exactly five non-empty single lines."""
+    if len(lines) != 5:
+        raise ValueError(f"five_line_summary must contain exactly 5 lines, got {len(lines)}.")
+
+    cleaned_lines: list[str] = []
+    for idx, line in enumerate(lines, start=1):
+        single_line = " ".join(line.splitlines()).strip()
+        if not single_line:
+            raise ValueError(f"Line {idx} of five_line_summary must not be empty.")
+        cleaned_lines.append(single_line)
+    return cleaned_lines
+
+
 class SimplifiedConcept(BaseModel):
     """A single simplified concept block separating source explanation from illustrative examples."""
 
@@ -101,13 +115,4 @@ class StudyPackOutput(BaseModel):
     @field_validator("five_line_summary")
     @classmethod
     def _validate_exact_five_lines(cls, lines: list[str]) -> list[str]:
-        if len(lines) != 5:
-            raise ValueError(f"five_line_summary must contain exactly 5 lines, got {len(lines)}.")
-
-        cleaned_lines: list[str] = []
-        for idx, line in enumerate(lines, start=1):
-            single_line = " ".join(line.splitlines()).strip()
-            if not single_line:
-                raise ValueError(f"Line {idx} of five_line_summary must not be empty.")
-            cleaned_lines.append(single_line)
-        return cleaned_lines
+        return validate_exact_five_lines(lines)

@@ -3,7 +3,7 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.routes import health, ingest, prompts
+from app.api.routes import health, ingest, prompts, study
 from app.core.config import get_settings
 from app.core.errors import register_exception_handlers
 
@@ -31,6 +31,7 @@ def create_app() -> FastAPI:
     app.include_router(health.router, prefix="/api")
     app.include_router(ingest.router, prefix="/api")
     app.include_router(prompts.router, prefix="/api")
+    app.include_router(study.router, prefix="/api")
 
     return app
 
