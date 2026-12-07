@@ -1,0 +1,147 @@
+[
+  {
+    "id": "cs_operating_systems",
+    "subject": "Computer Science",
+    "topic": "Operating Systems — Virtual Memory, Paging & Page Replacement",
+    "source_notes": "Virtual memory allows processes to execute without requiring their entire address space to reside in physical RAM simultaneously. The operating system assigns each process a contiguous logical (virtual) address space divided into fixed-size blocks called pages, while physical RAM is divided into equal-sized blocks called frames. During memory access, the Memory Management Unit (MMU) translates virtual page numbers into physical frame numbers by consulting a per-process page table stored in main memory. Because accessing the page table in RAM for every instruction would double memory latency, modern CPUs include a fast associative hardware cache called the Translation Lookaside Buffer (TLB) that holds recent virtual-to-physical mappings. A TLB hit resolves the physical frame immediately, whereas a TLB miss requires a page-table walk. If the referenced page is marked invalid or absent in the page table, the hardware raises a page fault trap to the operating system, which loads the required page from secondary storage (swap space) into a free frame. When all physical frames are occupied, the OS invokes a page replacement algorithm to select a victim frame. FIFO evicts the oldest loaded page regardless of recent usage and can suffer from Belady's anomaly. Optimal replacement (Belady's algorithm) evicts the page that will not be used for the longest time in the future, serving as a theoretical lower bound on page faults. Least Recently Used (LRU) approximates Optimal by evicting the page with the oldest last-access timestamp, exploiting temporal locality.",
+    "human_verified_reference": {
+      "verified_by": "NoteWise AI Project Team — Human Reference Set v1",
+      "reference_summary_points": [
+        "Virtual memory enables processes to run using logical pages mapped onto fixed-size physical RAM frames.",
+        "The MMU uses a per-process page table to translate virtual page numbers into physical frame numbers.",
+        "The Translation Lookaside Buffer (TLB) caches recent translations to avoid extra RAM page-table lookups.",
+        "Accessing an unmapped page triggers a page fault, prompting the OS to load the page from secondary storage.",
+        "When RAM is full, page replacement policies such as FIFO, Optimal, and LRU choose a victim frame to evict."
+      ],
+      "reference_key_terms": [
+        {
+          "term": "Virtual memory",
+          "reference_definition": "Memory abstraction allowing processes to use a contiguous logical address space without keeping all data in physical RAM at once."
+        },
+        {
+          "term": "Page table",
+          "reference_definition": "Per-process mapping structure in main memory translating virtual page numbers to physical frame numbers."
+        },
+        {
+          "term": "Translation Lookaside Buffer (TLB)",
+          "reference_definition": "Fast associative hardware cache storing recent virtual-to-physical page mappings to reduce lookup latency."
+        },
+        {
+          "term": "Page fault",
+          "reference_definition": "Hardware trap raised when a process accesses a page marked invalid or absent in RAM, handled by the OS."
+        },
+        {
+          "term": "Least Recently Used (LRU)",
+          "reference_definition": "Page replacement algorithm that evicts the page with the oldest last-access timestamp based on temporal locality."
+        },
+        {
+          "term": "Belady's anomaly",
+          "reference_definition": "Phenomenon in FIFO replacement where allocating more physical frames can counterintuitively increase page faults."
+        }
+      ],
+      "core_concepts": [
+        "Pages vs. physical frames",
+        "MMU and page table address translation",
+        "TLB hit vs. TLB miss latency benefit",
+        "Page fault handling from secondary storage",
+        "Comparison of FIFO, Optimal, and LRU page replacement"
+      ]
+    }
+  },
+  {
+    "id": "bio_molecular_genetics",
+    "subject": "Biological Sciences",
+    "topic": "Molecular Genetics — Transcription, Translation & Operon Regulation",
+    "source_notes": "Gene expression converts genetic information encoded in DNA into functional proteins through two primary stages: transcription and translation. During transcription in the nucleus of eukaryotes (or cytoplasm of prokaryotes), the enzyme RNA polymerase binds to a specific DNA promoter sequence, unwinds the double helix locally, and synthesizes a complementary single-stranded messenger RNA (mRNA) molecule in the 5' to 3' direction using the DNA template strand, substituting uracil (U) for thymine (T). In translation, ribosomes read the mRNA sequence in groups of three nucleotides called codons. Each transfer RNA (tRNA) molecule carries a specific amino acid and uses a complementary three-base anticodon to pair with the mRNA codon inside the ribosome, linking amino acids via peptide bonds into a polypeptide chain until a stop codon terminates synthesis. Prokaryotes coordinate the expression of functionally related genes using operons, which place multiple structural genes under a single promoter and operator. In the inducible lac operon of Escherichia coli, the lac repressor protein normally binds the operator and blocks RNA polymerase when lactose is absent. When lactose enters the cell, its isomer allolactose binds the repressor, causing a conformational change that releases the repressor from the operator and allows transcription of lactose-metabolizing enzymes.",
+    "human_verified_reference": {
+      "verified_by": "NoteWise AI Project Team — Human Reference Set v1",
+      "reference_summary_points": [
+        "Gene expression produces functional proteins from DNA through transcription and translation.",
+        "During transcription, RNA polymerase binds a promoter and synthesizes 5'-to-3' mRNA with uracil replacing thymine.",
+        "During translation, ribosomes match three-nucleotide mRNA codons with complementary tRNA anticodons to build polypeptides.",
+        "Prokaryotic operons co-regulate multiple structural genes under a shared promoter and operator.",
+        "In the E. coli lac operon, allolactose inactivates the lac repressor so transcription of lactose-metabolizing enzymes proceeds."
+      ],
+      "reference_key_terms": [
+        {
+          "term": "Transcription",
+          "reference_definition": "Synthesis of a complementary 5'-to-3' single-stranded mRNA molecule from a DNA template by RNA polymerase."
+        },
+        {
+          "term": "RNA polymerase",
+          "reference_definition": "Enzyme that binds the promoter, locally unwinds DNA, and synthesizes mRNA."
+        },
+        {
+          "term": "Translation",
+          "reference_definition": "Process in which ribosomes decode mRNA codons using tRNA anticodons to assemble a polypeptide chain."
+        },
+        {
+          "term": "Codon",
+          "reference_definition": "Three-nucleotide sequence on mRNA read by the ribosome during protein synthesis."
+        },
+        {
+          "term": "Operon",
+          "reference_definition": "Prokaryotic genetic unit placing multiple functionally related structural genes under one promoter and operator."
+        },
+        {
+          "term": "Allolactose",
+          "reference_definition": "Lactose isomer that acts as an inducer by binding and releasing the lac repressor from the operator."
+        }
+      ],
+      "core_concepts": [
+        "RNA polymerase promoter binding and 5'-to-3' mRNA synthesis (U vs. T)",
+        "Ribosome decoding of mRNA codons via tRNA anticodons and peptide bonds",
+        "Structure of a prokaryotic operon (promoter, operator, structural genes)",
+        "Inducible lac operon mechanism with repressor and allolactose"
+      ]
+    }
+  },
+  {
+    "id": "econ_macroeconomics",
+    "subject": "Economics",
+    "topic": "Macroeconomics — Monetary Policy, Inflation & Interest-Rate Transmission",
+    "source_notes": "Monetary policy comprises the actions taken by a central bank to manage the money supply, credit conditions, and benchmark interest rates in order to promote price stability and sustainable employment. Central banks primarily influence short-term interest rates through open-market operations (buying or selling government bonds) and adjusting the policy interest rate charged to commercial banks. Through the interest-rate transmission mechanism, changes in the policy rate ripple across the broader economy: lower policy rates reduce commercial borrowing costs, encouraging firms to expand capital investment and households to increase consumption of interest-sensitive goods, thereby shifting aggregate demand upward. Conversely, contractionary monetary policy raises interest rates to cool overheating aggregate demand when inflation rises above target. Inflation—a sustained increase in the general price level—can arise from demand-pull pressures when aggregate demand outpaces productive capacity, or cost-push shocks such as sharp increases in energy or input prices. Because monetary policy acts with time lags, central banks closely monitor inflation expectations; if households and firms expect persistently high inflation, wage and price setting can create an inflation spiral that requires tighter policy to re-anchor expectations.",
+    "human_verified_reference": {
+      "verified_by": "NoteWise AI Project Team — Human Reference Set v1",
+      "reference_summary_points": [
+        "Central banks use monetary policy to manage credit conditions, interest rates, price stability, and employment.",
+        "Open-market operations and policy rate adjustments steer short-term borrowing rates for commercial banks.",
+        "Lower rates stimulate firm investment and household consumption via the interest-rate transmission mechanism.",
+        "Inflation stems from demand-pull pressures or cost-push input shocks and can be cooled by contractionary rate hikes.",
+        "Central banks monitor inflation expectations closely because policy acts with lags and unanchored expectations risk spirals."
+      ],
+      "reference_key_terms": [
+        {
+          "term": "Monetary policy",
+          "reference_definition": "Central bank actions managing money supply, credit conditions, and benchmark interest rates to stabilize prices and employment."
+        },
+        {
+          "term": "Open-market operations",
+          "reference_definition": "Central bank buying or selling of government bonds to influence bank reserves and short-term interest rates."
+        },
+        {
+          "term": "Interest-rate transmission mechanism",
+          "reference_definition": "Channel through which policy rate changes alter commercial borrowing costs, investment, consumption, and aggregate demand."
+        },
+        {
+          "term": "Demand-pull inflation",
+          "reference_definition": "Sustained price increases occurring when aggregate demand exceeds the economy's productive capacity."
+        },
+        {
+          "term": "Cost-push shock",
+          "reference_definition": "Inflationary pressure caused by sharp increases in production input costs such as energy."
+        },
+        {
+          "term": "Inflation expectations",
+          "reference_definition": "Anticipated future price increases by firms and households that affect wage and price setting."
+        }
+      ],
+      "core_concepts": [
+        "Central bank policy tools (open-market operations, policy rate)",
+        "Interest-rate transmission to investment, consumption, and aggregate demand",
+        "Expansionary vs. contractionary policy goals",
+        "Demand-pull vs. cost-push inflation and inflation expectations"
+      ]
+    }
+  }
+]

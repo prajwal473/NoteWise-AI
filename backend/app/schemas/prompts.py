@@ -34,6 +34,25 @@ class PromptComparisonRequest(BaseModel):
     difficulty: DifficultyLevel = "intermediate"
 
 
+class PromptRunRequest(BaseModel):
+    """Request payload to test any single prompt strategy in the Prompt Lab."""
+
+    text: str = Field(..., min_length=1)
+    difficulty: DifficultyLevel = "intermediate"
+    strategy: PromptStrategyId = "clear"
+
+
+class PromptRunResponse(BaseModel):
+    """Single-strategy execution result with prompt preview and structural compliance checks."""
+
+    difficulty: DifficultyLevel
+    input_word_count: int
+    input_char_count: int
+    is_input_sufficient: bool
+    insufficiency_reason: str | None = None
+    result: PromptComparisonSide
+
+
 class PromptComparisonSide(BaseModel):
     """Measured output and structural compliance for one prompt strategy."""
 

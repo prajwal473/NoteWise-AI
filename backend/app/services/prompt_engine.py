@@ -13,6 +13,7 @@ from app.schemas.prompts import (
     ComparisonDelta,
     PromptComparisonResponse,
     PromptComparisonSide,
+    PromptRunResponse,
 )
 from app.schemas.study_pack import DifficultyLevel, PromptStrategyId, StudyPackOutput
 from app.services.document_parser import evaluate_sufficiency, normalize_text
@@ -143,13 +144,7 @@ def _evaluate_side(
         )
 
 
-def compare_basic_vs_clear(
-    ai_client: AIModelClient,
-    text: str,
-    difficulty: DifficultyLevel,
-    settings: Settings,
-) -> PromptComparisonResponse:
-    """Run Basic and CLEAR strategies on identical lecture notes and compare structural fidelity."""
+def _prepare_prompt_input(text: str, settings: Settings) -> tuple[str, int, bool, str | None]:
     normalized = normalize_text(text)
     if not normalized:
         raise InvalidInputError("EMPTY_INPUT", "Lecture notes cannot be empty.")
@@ -162,28 +157,82 @@ def compare_basic_vs_clear(
 
     is_sufficient, insufficiency_reason, _ = evaluate_sufficiency(normalized, settings)
     word_count = len(re.findall(r"\b\w+\b", normalized))
+    return normalized, word_count, is_sufficient, insufficiency_reason
 
-    basic_bundle = build_prompt("basic", normalized, difficulty)
+
+def _execute_strategy_side(
+    ai_client: AIModelClient,
+    strategy: PromptStrategyId,
+    normalized_text: str,
+    difficulty: DifficultyLevel,
+    strict: bool,
+) -> PromptComparisonSide:
+    bundle = build_prompt(strategy, normalized_text, difficulty)
     t0 = perf_counter()
-    basic_raw = ai_client.generate(
-        prompt=basic_bundle.user_prompt,
-        system_instruction=basic_bundle.system_instruction,
-        temperature=basic_bundle.temperature,
-        response_schema=None,
+    raw_output = ai_client.generate(
+        prompt=bundle.user_prompt,
+        system_instruction=bundle.system_instruction,
+        temperature=bundle.temperature,
+        response_schema=StudyPackOutput if bundle.uses_structured_schema else None,
     )
-    basic_ms = (perf_counter() - t0) * 1000.0
-    basic_side = _evaluate_side("basic", basic_bundle, basic_raw, basic_ms, strict=False)
+    elapsed_ms = (perf_counter() - t0) * 1000.0
+    return _evaluate_side(strategy, bundle, raw_output, elapsed_ms, strict=strict)
 
-    clear_bundle = build_prompt("clear", normalized, difficulty)
-    t1 = perf_counter()
-    clear_raw = ai_client.generate(
-        prompt=clear_bundle.user_prompt,
-        system_instruction=clear_bundle.system_instruction,
-        temperature=clear_bundle.temperature,
-        response_schema=StudyPackOutput,
+
+def run_single_strategy(
+    ai_client: AIModelClient,
+    strategy: PromptStrategyId,
+    text: str,
+    difficulty: DifficultyLevel,
+    settings: Settings,
+) -> PromptRunResponse:
+    """Execute one prompt strategy in the Prompt Lab without rejecting unstructured baseline prose."""
+    normalized, word_count, is_sufficient, insufficiency_reason = _prepare_prompt_input(
+        text, settings
     )
-    clear_ms = (perf_counter() - t1) * 1000.0
-    clear_side = _evaluate_side("clear", clear_bundle, clear_raw, clear_ms, strict=True)
+    # Allow Basic (unstructured) output to return validation diagnostics rather than failing with 502.
+    side = _execute_strategy_side(
+        ai_client=ai_client,
+        strategy=strategy,
+        normalized_text=normalized,
+        difficulty=difficulty,
+        strict=strategy != "basic",
+    )
+    return PromptRunResponse(
+        difficulty=difficulty,
+        input_word_count=word_count,
+        input_char_count=len(normalized),
+        is_input_sufficient=is_sufficient,
+        insufficiency_reason=insufficiency_reason,
+        result=side,
+    )
+
+
+def compare_basic_vs_clear(
+    ai_client: AIModelClient,
+    text: str,
+    difficulty: DifficultyLevel,
+    settings: Settings,
+) -> PromptComparisonResponse:
+    """Run Basic and CLEAR strategies on identical lecture notes and compare structural fidelity."""
+    normalized, word_count, is_sufficient, insufficiency_reason = _prepare_prompt_input(
+        text, settings
+    )
+
+    basic_side = _execute_strategy_side(
+        ai_client=ai_client,
+        strategy="basic",
+        normalized_text=normalized,
+        difficulty=difficulty,
+        strict=False,
+    )
+    clear_side = _execute_strategy_side(
+        ai_client=ai_client,
+        strategy="clear",
+        normalized_text=normalized,
+        difficulty=difficulty,
+        strict=True,
+    )
 
     notes: list[str] = []
     schema_gain = clear_side.structured_valid and not basic_side.structured_valid
