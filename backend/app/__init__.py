@@ -1,0 +1,1 @@
+"""NoteWise AI backend package."""
