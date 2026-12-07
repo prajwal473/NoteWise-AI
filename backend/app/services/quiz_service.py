@@ -69,10 +69,19 @@ def generate_quiz(
     try:
         payload = json.loads(cleaned)
         parsed = QuizModelOutput.model_validate(payload)
-    except (json.JSONDecodeError, ValidationError) as exc:
+    except json.JSONDecodeError as exc:
         raise AIInvalidResponseError(
-            "Quiz output failed strict QuizModelOutput JSON validation.",
+            "Quiz output from model was not valid JSON. Please try generating the quiz again.",
             details={"reason": str(exc)},
+        ) from exc
+    except ValidationError as exc:
+        field_summary = "; ".join(
+            f"{'.'.join(str(part) for part in err.get('loc', []))}: {err.get('msg', 'invalid')}"
+            for err in exc.errors()[:3]
+        )
+        raise AIInvalidResponseError(
+            f"Quiz output failed validation ({field_summary}). Please try again.",
+            details={"validation_errors": exc.errors()},
         ) from exc
 
     return QuizGenerateResponse(

@@ -1,6 +1,11 @@
 import { useState } from 'react';
 import { AlertTriangle, CheckCircle2, Code2, XCircle } from 'lucide-react';
 import type { PromptComparisonSide } from '../../types/promptsEval';
+import {
+  cleanSummaryLine,
+  decodeHtmlEntities,
+  formatPreservedTerms,
+} from '../../utils/textFormat';
 import { CopyButton } from '../common/CopyButton';
 
 interface ComparisonSideCardProps {
@@ -146,7 +151,8 @@ export function ComparisonSideCard({
               <ol className="mt-1.5 space-y-1 text-slate-700">
                 {side.parsed_study_pack.five_line_summary.map((line, i) => (
                   <li key={i}>
-                    <span className="font-semibold text-indigo-700">{i + 1}.</span> {line}
+                    <span className="font-semibold text-indigo-700">{i + 1}.</span>{' '}
+                    {cleanSummaryLine(line, i)}
                   </li>
                 ))}
               </ol>
@@ -156,18 +162,26 @@ export function ComparisonSideCard({
               <p className="font-semibold text-slate-800">
                 Simplified Notes ({side.parsed_study_pack.simplified_notes.length})
               </p>
-              {side.parsed_study_pack.simplified_notes.map((c, idx) => (
-                <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
-                  <p className="font-semibold text-slate-900">{c.heading}</p>
-                  <p className="mt-1 text-slate-700">{c.source_explanation}</p>
-                  {c.illustrative_example && (
-                    <p className="mt-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-900">
-                      <span className="font-semibold">Illustrative Example: </span>
-                      {c.illustrative_example}
-                    </p>
-                  )}
-                </div>
-              ))}
+              {side.parsed_study_pack.simplified_notes.map((c, idx) => {
+                const termsText = formatPreservedTerms(c.preserved_terms);
+                return (
+                  <div key={idx} className="rounded-xl border border-slate-200 bg-slate-50/60 p-3">
+                    <p className="font-semibold text-slate-900">{decodeHtmlEntities(c.heading)}</p>
+                    <p className="mt-1 text-slate-700">{decodeHtmlEntities(c.source_explanation)}</p>
+                    {c.illustrative_example && (
+                      <p className="mt-1.5 rounded-lg bg-amber-50 px-2.5 py-1.5 text-amber-900">
+                        <span className="font-semibold">Illustrative Example: </span>
+                        {decodeHtmlEntities(c.illustrative_example)}
+                      </p>
+                    )}
+                    {termsText && (
+                      <p className="mt-1.5 text-[11px] text-slate-500">
+                        <span className="font-medium">Preserved terms:</span> {termsText}
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
             </div>
 
             <div>

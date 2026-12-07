@@ -372,4 +372,80 @@ describe('NoteWise AI Frontend Core & Study Workspace', () => {
       expect(screen.getByText(/The MMU translates virtual pages via a page table\./i)).toBeInTheDocument();
     });
   });
+
+  it('renders clean summary numbering, decoded HTML entities, and spaced preserved terms in Study Workspace', async () => {
+    window.localStorage.setItem(
+      'notewise_study_sessions_v1',
+      JSON.stringify([
+        {
+          id: 'session-format',
+          createdAt: '2026-12-07T10:00:00Z',
+          updatedAt: '2026-12-07T10:00:00Z',
+          title: 'TCP Transport Notes',
+          sourceType: 'paste',
+          filename: null,
+          sourceText: SAMPLE_SOURCE_TEXT,
+          difficulty: 'intermediate',
+          studyResponse: {
+            ...MOCK_STUDY_RESPONSE,
+            study_pack: {
+              ...MOCK_STUDY_RESPONSE.study_pack,
+              simplified_notes: [
+                {
+                  heading: 'TCP &amp; Reliability',
+                  source_explanation: 'TCP guarantees reliable&#x20;in-order byte delivery.',
+                  illustrative_example: 'Illustrative example:&#x20;Numbered parcels.',
+                  preserved_terms: ['Transport layer', 'TCP', 'flow control', 'congestion control'],
+                },
+              ],
+              five_line_summary: [
+                '1 TCP operates at the transport layer.',
+                '2. Flow control limits sender rate.',
+                '3) Congestion control avoids network collapse.',
+                'Line 4: ACKs verify receipt.',
+                '5. Handshake establishes connection state.',
+              ],
+            },
+          },
+        },
+      ])
+    );
+
+    mockFetchHandlers();
+    const user = userEvent.setup();
+    const writeTextMock = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: writeTextMock },
+      configurable: true,
+    });
+
+    renderApp('/study');
+    await waitFor(() => expect(screen.getByText(/Backend Connected/i)).toBeInTheDocument());
+
+    // Single numbering in Five-Line Summary (no "1. 1 TCP...")
+    expect(screen.getByText('TCP operates at the transport layer.')).toBeInTheDocument();
+    expect(screen.queryByText(/1 TCP operates/i)).not.toBeInTheDocument();
+
+    // Clean copy-to-clipboard summary
+    await user.click(screen.getByRole('button', { name: /Copy Summary/i }));
+    expect(writeTextMock).toHaveBeenCalledWith(
+      [
+        '1. TCP operates at the transport layer.',
+        '2. Flow control limits sender rate.',
+        '3. Congestion control avoids network collapse.',
+        '4. ACKs verify receipt.',
+        '5. Handshake establishes connection state.',
+      ].join('\n')
+    );
+
+    // No raw HTML entities in illustrative example or heading
+    expect(screen.getByText('Illustrative example: Numbered parcels.')).toBeInTheDocument();
+    expect(screen.queryByText(/&#x20;|&amp;/)).not.toBeInTheDocument();
+
+    // Preserved terms formatted with middle-dot separators, not concatenated
+    const preservedRow = screen.getByText(/Preserved terms:/i).closest('div');
+    expect(preservedRow).toHaveTextContent(
+      'Preserved terms: Transport layer \u00b7 TCP \u00b7 flow control \u00b7 congestion control'
+    );
+  });
 });

@@ -1,5 +1,10 @@
 import { BookText, Lightbulb, ShieldCheck } from 'lucide-react';
 import type { SectionName, SimplifiedConcept } from '../../types/study';
+import {
+  decodeHtmlEntities,
+  formatPreservedTerms,
+  normalizePreservedTerms,
+} from '../../utils/textFormat';
 import { CopyButton } from '../common/CopyButton';
 import { SectionRegenerateControl } from './SectionRegenerateControl';
 
@@ -18,12 +23,13 @@ export function SimplifiedNotesSection({
 }: SimplifiedNotesSectionProps) {
   const copyPayload = concepts
     .map((c) => {
-      const parts = [`## ${c.heading}`, c.source_explanation];
+      const parts = [`## ${decodeHtmlEntities(c.heading)}`, decodeHtmlEntities(c.source_explanation)];
       if (c.illustrative_example) {
-        parts.push(`Illustrative Example: ${c.illustrative_example}`);
+        parts.push(`Illustrative Example: ${decodeHtmlEntities(c.illustrative_example)}`);
       }
-      if (c.preserved_terms.length > 0) {
-        parts.push(`Preserved Terms: ${c.preserved_terms.join(', ')}`);
+      const formattedTerms = formatPreservedTerms(c.preserved_terms);
+      if (formattedTerms) {
+        parts.push(`Preserved Terms: ${formattedTerms}`);
       }
       return parts.join('\n\n');
     })
@@ -70,46 +76,57 @@ export function SimplifiedNotesSection({
         </div>
       ) : (
         <div className="mt-5 space-y-5">
-          {concepts.map((concept, idx) => (
-            <article
-              key={`${idx}-${concept.heading}`}
-              className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 sm:p-5"
-            >
-              <div className="flex flex-wrap items-start justify-between gap-2">
-                <h3 className="text-base font-semibold text-slate-900">{concept.heading}</h3>
-                <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
-                  <ShieldCheck className="h-3 w-3" />
-                  Source-Grounded
-                </span>
-              </div>
+          {concepts.map((concept, idx) => {
+            const cleanedTerms = normalizePreservedTerms(concept.preserved_terms);
+            return (
+              <article
+                key={`${idx}-${concept.heading}`}
+                className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 sm:p-5"
+              >
+                <div className="flex flex-wrap items-start justify-between gap-2">
+                  <h3 className="text-base font-semibold text-slate-900">
+                    {decodeHtmlEntities(concept.heading)}
+                  </h3>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-700">
+                    <ShieldCheck className="h-3 w-3" />
+                    Source-Grounded
+                  </span>
+                </div>
 
-              <p className="mt-2.5 text-sm leading-relaxed text-slate-700">{concept.source_explanation}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-slate-700">
+                  {decodeHtmlEntities(concept.source_explanation)}
+                </p>
 
-              {concept.illustrative_example && (
-                <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/60 px-3.5 py-2.5 text-sm text-amber-950">
-                  <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
-                  <div>
-                    <span className="font-semibold">Illustrative Example: </span>
-                    <span>{concept.illustrative_example}</span>
+                {concept.illustrative_example && (
+                  <div className="mt-3.5 flex items-start gap-2.5 rounded-xl border border-amber-200/80 bg-amber-50/60 px-3.5 py-2.5 text-sm text-amber-950">
+                    <Lightbulb className="mt-0.5 h-4 w-4 shrink-0 text-amber-600" />
+                    <div>
+                      <span className="font-semibold">Illustrative Example: </span>
+                      <span>{decodeHtmlEntities(concept.illustrative_example)}</span>
+                    </div>
                   </div>
-                </div>
-              )}
+                )}
 
-              {concept.preserved_terms.length > 0 && (
-                <div className="mt-3.5 flex flex-wrap items-center gap-1.5">
-                  <span className="text-xs font-medium text-slate-500">Preserved terms:</span>
-                  {concept.preserved_terms.map((term) => (
-                    <span
-                      key={term}
-                      className="rounded-md border border-slate-200 bg-white px-2 py-0.5 text-xs font-medium text-slate-700"
-                    >
-                      {term}
-                    </span>
-                  ))}
-                </div>
-              )}
-            </article>
-          ))}
+                {cleanedTerms.length > 0 && (
+                  <div className="mt-3.5 flex flex-wrap items-center gap-y-1.5 text-xs">
+                    <span className="mr-1.5 font-medium text-slate-500">Preserved terms:{' '}</span>
+                    {cleanedTerms.map((term, termIdx) => (
+                      <span key={`${term}-${termIdx}`} className="inline-flex items-center">
+                        {termIdx > 0 && (
+                          <span aria-hidden="true" className="mx-1.5 text-slate-400">
+                            {' \u00b7 '}
+                          </span>
+                        )}
+                        <span className="rounded-md border border-slate-200 bg-white px-2 py-0.5 font-medium text-slate-700">
+                          {term}
+                        </span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </article>
+            );
+          })}
         </div>
       )}
     </section>

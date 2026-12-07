@@ -1,5 +1,6 @@
 import { ListOrdered } from 'lucide-react';
 import type { SectionName } from '../../types/study';
+import { cleanSummaryLine } from '../../utils/textFormat';
 import { CopyButton } from '../common/CopyButton';
 import { SectionRegenerateControl } from './SectionRegenerateControl';
 
@@ -16,7 +17,8 @@ export function FiveLineSummaryCard({
   anyRegenerating,
   onRegenerate,
 }: FiveLineSummaryCardProps) {
-  const copyPayload = lines.map((line, idx) => `${idx + 1}. ${line}`).join('\n');
+  const normalizedLines = lines.slice(0, 5).map((line, idx) => cleanSummaryLine(line, idx));
+  const copyPayload = normalizedLines.map((line, idx) => `${idx + 1}. ${line}`).join('\n');
 
   return (
     <section
@@ -57,7 +59,7 @@ export function FiveLineSummaryCard({
         </div>
       ) : (
         <ol className="mt-4 space-y-2.5">
-          {lines.map((line, idx) => (
+          {normalizedLines.map((line, idx) => (
             <li
               key={`${idx}-${line.slice(0, 16)}`}
               className="flex items-start gap-3 rounded-xl bg-slate-50/80 px-3.5 py-2.5 text-sm leading-relaxed text-slate-800"

@@ -23,11 +23,23 @@ _CODE_FENCE_RE = re.compile(r"^```(?:json)?\s*\n?(.*?)\n?```$", re.DOTALL | re.I
 
 
 def strip_markdown_fences(raw_text: str) -> str:
-    """Remove optional ```json ... ``` wrappers from model output."""
+    """Remove optional ```json ... ``` wrappers and extract JSON object if surrounded by prose."""
     cleaned = raw_text.strip()
     match = _CODE_FENCE_RE.match(cleaned)
     if match:
         return match.group(1).strip()
+
+    # If the model wrapped JSON in ```json fences or brief preamble/postscript text, extract {...}.
+    fenced_inner = re.search(r"```(?:json)?\s*\n?(.*?)\n?```", cleaned, re.DOTALL | re.IGNORECASE)
+    if fenced_inner:
+        return fenced_inner.group(1).strip()
+
+    if not cleaned.startswith("{"):
+        first_brace = cleaned.find("{")
+        last_brace = cleaned.rfind("}")
+        if first_brace != -1 and last_brace > first_brace:
+            return cleaned[first_brace : last_brace + 1].strip()
+
     return cleaned
 
 
@@ -45,8 +57,12 @@ def parse_study_pack_json(raw_text: str) -> StudyPackOutput:
     try:
         return StudyPackOutput.model_validate(payload)
     except ValidationError as exc:
+        field_summary = "; ".join(
+            f"{'.'.join(str(part) for part in err.get('loc', []))}: {err.get('msg', 'invalid')}"
+            for err in exc.errors()[:3]
+        )
         raise AIInvalidResponseError(
-            "Model JSON output failed strict StudyPackOutput schema validation.",
+            f"Model output failed study-pack validation ({field_summary}). Please retry.",
             details={"validation_errors": exc.errors()},
         ) from exc
 

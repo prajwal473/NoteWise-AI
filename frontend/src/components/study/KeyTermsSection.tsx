@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { KeyRound, Search } from 'lucide-react';
 import type { KeyTerm, SectionName } from '../../types/study';
+import { decodeHtmlEntities } from '../../utils/textFormat';
 import { CopyButton } from '../common/CopyButton';
 import { SectionRegenerateControl } from './SectionRegenerateControl';
 
@@ -31,7 +32,12 @@ export function KeyTermsSection({
   }, [terms, query]);
 
   const copyPayload = terms
-    .map((t) => `${t.term}: ${t.definition}${t.source_context ? ` (${t.source_context})` : ''}`)
+    .map(
+      (t) =>
+        `${decodeHtmlEntities(t.term)}: ${decodeHtmlEntities(t.definition)}${
+          t.source_context ? ` (${decodeHtmlEntities(t.source_context)})` : ''
+        }`
+    )
     .join('\n');
 
   return (
@@ -94,11 +100,14 @@ export function KeyTermsSection({
               key={item.term}
               className="rounded-xl border border-slate-200/80 bg-slate-50/60 p-4 transition hover:border-slate-300"
             >
-              <dt className="text-sm font-semibold text-slate-900">{item.term}</dt>
-              <dd className="mt-1 text-sm leading-relaxed text-slate-700">{item.definition}</dd>
+              <dt className="text-sm font-semibold text-slate-900">{decodeHtmlEntities(item.term)}</dt>
+              <dd className="mt-1 text-sm leading-relaxed text-slate-700">
+                {decodeHtmlEntities(item.definition)}
+              </dd>
               {item.source_context && (
                 <p className="mt-2 text-xs text-slate-500">
-                  <span className="font-medium text-slate-600">Context:</span> {item.source_context}
+                  <span className="font-medium text-slate-600">Context:</span>{' '}
+                  {decodeHtmlEntities(item.source_context)}
                 </p>
               )}
             </div>

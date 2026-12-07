@@ -2,7 +2,7 @@
 
 from pydantic import BaseModel, Field, field_validator
 
-from app.schemas.study_pack import DifficultyLevel, Flashcard
+from app.schemas.study_pack import DifficultyLevel, Flashcard, clean_model_text
 
 
 class QuizQuestion(BaseModel):
@@ -18,12 +18,20 @@ class QuizQuestion(BaseModel):
         description="Explanation referencing only facts present in the source lecture notes.",
     )
 
+    @field_validator("question", "grounded_explanation")
+    @classmethod
+    def _clean_question_text(cls, value: str) -> str:
+        cleaned = clean_model_text(value)
+        if not cleaned:
+            raise ValueError("Quiz question and explanation must not be blank.")
+        return cleaned
+
     @field_validator("options")
     @classmethod
     def _validate_four_non_empty_options(cls, options: list[str]) -> list[str]:
         if len(options) != 4:
             raise ValueError("Each quiz question must have exactly 4 options.")
-        cleaned = [opt.strip() for opt in options]
+        cleaned = [clean_model_text(opt) for opt in options]
         if any(not opt for opt in cleaned):
             raise ValueError("Quiz options must not be blank.")
         return cleaned

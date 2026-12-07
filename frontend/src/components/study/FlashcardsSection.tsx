@@ -13,6 +13,7 @@ import {
   formatFlashcardsCsv,
   formatFlashcardsJson,
 } from '../../utils/export';
+import { decodeHtmlEntities } from '../../utils/textFormat';
 import { CopyButton } from '../common/CopyButton';
 import { SectionRegenerateControl } from './SectionRegenerateControl';
 
@@ -66,7 +67,10 @@ export function FlashcardsSection({
   }
 
   const copyPayload = cards
-    .map((c, idx) => `${idx + 1}. Q: ${c.question}\n   A: ${c.answer}`)
+    .map(
+      (c, idx) =>
+        `${idx + 1}. Q: ${decodeHtmlEntities(c.question)}\n   A: ${decodeHtmlEntities(c.answer)}`
+    )
     .join('\n\n');
 
   return (
@@ -188,7 +192,7 @@ export function FlashcardsSection({
                 </div>
 
                 <p className="my-4 text-base font-medium leading-relaxed text-slate-900 sm:text-lg">
-                  {isFlipped ? activeCard.answer : activeCard.question}
+                  {decodeHtmlEntities(isFlipped ? activeCard.answer : activeCard.question)}
                 </p>
 
                 <span className="text-xs text-slate-400">
@@ -229,9 +233,11 @@ export function FlashcardsSection({
                   <p className="text-xs font-semibold uppercase tracking-wide text-slate-400">
                     Card {idx + 1}
                   </p>
-                  <p className="mt-1 text-sm font-semibold text-slate-900">{card.question}</p>
+                  <p className="mt-1 text-sm font-semibold text-slate-900">
+                    {decodeHtmlEntities(card.question)}
+                  </p>
                   <p className="mt-2 border-t border-slate-200/70 pt-2 text-sm text-slate-700">
-                    {card.answer}
+                    {decodeHtmlEntities(card.answer)}
                   </p>
                 </div>
               ))}

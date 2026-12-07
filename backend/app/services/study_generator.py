@@ -190,8 +190,12 @@ def _parse_section_json(raw_output: str, schema_cls: type[BaseModel]) -> BaseMod
     try:
         return schema_cls.model_validate(payload)
     except ValidationError as exc:
+        field_summary = "; ".join(
+            f"{'.'.join(str(part) for part in err.get('loc', []))}: {err.get('msg', 'invalid')}"
+            for err in exc.errors()[:3]
+        )
         raise AIInvalidResponseError(
-            "Regenerated section output failed strict schema validation.",
+            f"Regenerated section output failed validation ({field_summary}). Please retry.",
             details={"validation_errors": exc.errors()},
         ) from exc
 

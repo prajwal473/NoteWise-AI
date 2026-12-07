@@ -12,6 +12,7 @@ import {
 import { ConfirmDialog } from '../components/common/ConfirmDialog';
 import { DifficultyBadge } from '../components/common/DifficultyBadge';
 import { useStudy } from '../context/StudyContext';
+import { cleanSummaryLine } from '../utils/textFormat';
 
 export function DashboardPage() {
   const navigate = useNavigate();
@@ -161,7 +162,7 @@ export function DashboardPage() {
                   </div>
 
                   <p className="mt-2 line-clamp-2 text-xs leading-relaxed text-slate-600">
-                    {session.studyResponse.study_pack.five_line_summary[0]}
+                    {cleanSummaryLine(session.studyResponse.study_pack.five_line_summary[0] || '', 0)}
                   </p>
 
                   <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-slate-500">

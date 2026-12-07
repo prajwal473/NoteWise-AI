@@ -77,3 +77,40 @@ def test_simplified_concept_normalizes_empty_optional_example():
         preserved_terms=["operating system"],
     )
     assert concept.illustrative_example is None
+
+
+def test_five_line_summary_strips_duplicate_numbering_and_preserves_real_numbers():
+    lines = [
+        "1. TCP provides reliable byte-stream delivery.",
+        "2) Flow control uses a sliding window.",
+        "3 Congestion control adapts sending rate.",
+        "Line 4: Retransmissions recover lost segments.",
+        "404 errors belong to HTTP rather than TCP.",
+    ]
+    pack = StudyPackOutput.model_validate(_valid_payload(five_line_summary=lines))
+    assert pack.five_line_summary == [
+        "TCP provides reliable byte-stream delivery.",
+        "Flow control uses a sliding window.",
+        "Congestion control adapts sending rate.",
+        "Retransmissions recover lost segments.",
+        "404 errors belong to HTTP rather than TCP.",
+    ]
+
+
+def test_study_pack_decodes_html_entities_and_deduplicates_preserved_terms():
+    payload = _valid_payload(
+        simplified_notes=[
+            {
+                "heading": "TCP &amp; Flow Control",
+                "source_explanation": "TCP ensures reliable&#x20;delivery and congestion control.",
+                "illustrative_example": "Illustrative example:&#x20;Traffic lights &amp; lanes.",
+                "preserved_terms": ["Transport layer", "TCP", "tcp", " flow&#x20;control "],
+            }
+        ]
+    )
+    pack = StudyPackOutput.model_validate(payload)
+    concept = pack.simplified_notes[0]
+    assert concept.heading == "TCP & Flow Control"
+    assert concept.source_explanation == "TCP ensures reliable delivery and congestion control."
+    assert concept.illustrative_example == "Illustrative example: Traffic lights & lanes."
+    assert concept.preserved_terms == ["Transport layer", "TCP", "flow control"]

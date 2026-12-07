@@ -1,4 +1,9 @@
 import type { Flashcard, StudyGenerateResponse } from '../types/study';
+import {
+  cleanSummaryLine,
+  decodeHtmlEntities,
+  formatPreservedTerms,
+} from './textFormat';
 
 function slugifyFilename(title: string): string {
   const slug = title
@@ -11,46 +16,47 @@ function slugifyFilename(title: string): string {
 export function formatStudyPackMarkdown(title: string, data: StudyGenerateResponse): string {
   const { study_pack } = data;
   const lines: string[] = [
-    `# ${title}`,
+    `# ${decodeHtmlEntities(title)}`,
     '',
     `- **Difficulty:** ${data.difficulty.charAt(0).toUpperCase() + data.difficulty.slice(1)}`,
     `- **Source Words:** ${data.input_word_count}`,
     '',
     '## Five-Line Summary',
     '',
-    ...study_pack.five_line_summary.map((line, i) => `${i + 1}. ${line}`),
+    ...study_pack.five_line_summary.map((line, i) => `${i + 1}. ${cleanSummaryLine(line, i)}`),
     '',
     '## Simplified Notes',
     '',
   ];
 
   for (const concept of study_pack.simplified_notes) {
-    lines.push(`### ${concept.heading}`);
+    lines.push(`### ${decodeHtmlEntities(concept.heading)}`);
     lines.push('');
-    lines.push(concept.source_explanation);
+    lines.push(decodeHtmlEntities(concept.source_explanation));
     if (concept.illustrative_example) {
       lines.push('');
-      lines.push(`> **Illustrative Example:** ${concept.illustrative_example}`);
+      lines.push(`> **Illustrative Example:** ${decodeHtmlEntities(concept.illustrative_example)}`);
     }
-    if (concept.preserved_terms.length > 0) {
+    const formattedTerms = formatPreservedTerms(concept.preserved_terms);
+    if (formattedTerms) {
       lines.push('');
-      lines.push(`**Preserved Terms:** ${concept.preserved_terms.join(', ')}`);
+      lines.push(`**Preserved Terms:** ${formattedTerms}`);
     }
     lines.push('');
   }
 
   lines.push('## Key Terms', '');
   for (const item of study_pack.key_terms) {
-    lines.push(`- **${item.term}**: ${item.definition}`);
+    lines.push(`- **${decodeHtmlEntities(item.term)}**: ${decodeHtmlEntities(item.definition)}`);
     if (item.source_context) {
-      lines.push(`  - *Context:* ${item.source_context}`);
+      lines.push(`  - *Context:* ${decodeHtmlEntities(item.source_context)}`);
     }
   }
 
   lines.push('', '## Flashcards', '');
   study_pack.flashcards.forEach((card, idx) => {
-    lines.push(`${idx + 1}. **Q:** ${card.question}`);
-    lines.push(`   **A:** ${card.answer}`);
+    lines.push(`${idx + 1}. **Q:** ${decodeHtmlEntities(card.question)}`);
+    lines.push(`   **A:** ${decodeHtmlEntities(card.answer)}`);
   });
 
   return lines.join('\n');
@@ -59,43 +65,44 @@ export function formatStudyPackMarkdown(title: string, data: StudyGenerateRespon
 export function formatStudyPackText(title: string, data: StudyGenerateResponse): string {
   const { study_pack } = data;
   const lines: string[] = [
-    title.toUpperCase(),
+    decodeHtmlEntities(title).toUpperCase(),
     `Difficulty: ${data.difficulty.toUpperCase()} | Source Words: ${data.input_word_count}`,
     '='.repeat(60),
     '',
     'FIVE-LINE SUMMARY',
-    ...study_pack.five_line_summary.map((line, i) => `${i + 1}. ${line}`),
+    ...study_pack.five_line_summary.map((line, i) => `${i + 1}. ${cleanSummaryLine(line, i)}`),
     '',
     'SIMPLIFIED NOTES',
   ];
 
   for (const concept of study_pack.simplified_notes) {
-    lines.push('', `[${concept.heading}]`);
-    lines.push(concept.source_explanation);
+    lines.push('', `[${decodeHtmlEntities(concept.heading)}]`);
+    lines.push(decodeHtmlEntities(concept.source_explanation));
     if (concept.illustrative_example) {
-      lines.push(`Illustrative Example: ${concept.illustrative_example}`);
+      lines.push(`Illustrative Example: ${decodeHtmlEntities(concept.illustrative_example)}`);
     }
-    if (concept.preserved_terms.length > 0) {
-      lines.push(`Preserved Terms: ${concept.preserved_terms.join(', ')}`);
+    const formattedTerms = formatPreservedTerms(concept.preserved_terms);
+    if (formattedTerms) {
+      lines.push(`Preserved Terms: ${formattedTerms}`);
     }
   }
 
   lines.push('', 'KEY TERMS');
   for (const item of study_pack.key_terms) {
-    lines.push(`- ${item.term}: ${item.definition}`);
+    lines.push(`- ${decodeHtmlEntities(item.term)}: ${decodeHtmlEntities(item.definition)}`);
   }
 
   lines.push('', 'FLASHCARDS');
   study_pack.flashcards.forEach((card, idx) => {
-    lines.push(`${idx + 1}. Q: ${card.question}`);
-    lines.push(`   A: ${card.answer}`);
+    lines.push(`${idx + 1}. Q: ${decodeHtmlEntities(card.question)}`);
+    lines.push(`   A: ${decodeHtmlEntities(card.answer)}`);
   });
 
   return lines.join('\n');
 }
 
 function escapeCsvCell(value: string): string {
-  const sanitized = value.replace(/\r?\n/g, ' ').trim();
+  const sanitized = decodeHtmlEntities(value).replace(/\r?\n/g, ' ').trim();
   if (/[",]/.test(sanitized)) {
     return `"${sanitized.replace(/"/g, '""')}"`;
   }
@@ -115,7 +122,12 @@ export function formatFlashcardsCsv(flashcards: Flashcard[]): string {
 }
 
 export function formatFlashcardsJson(flashcards: Flashcard[]): string {
-  return JSON.stringify(flashcards, null, 2);
+  const cleaned = flashcards.map((card) => ({
+    question: decodeHtmlEntities(card.question),
+    answer: decodeHtmlEntities(card.answer),
+    topic: card.topic ? decodeHtmlEntities(card.topic) : null,
+  }));
+  return JSON.stringify(cleaned, null, 2);
 }
 
 export function downloadTextFile(baseTitle: string, extension: string, content: string, mimeType: string): void {

@@ -124,6 +124,10 @@ def test_parse_study_pack_json_strips_fences_and_rejects_bad_json():
     assert isinstance(parsed, StudyPackOutput)
     assert len(parsed.five_line_summary) == 5
 
+    prose_wrapped = f"Here is the study pack:\n{VALID_STUDY_JSON}\nHope this helps!"
+    parsed_prose = parse_study_pack_json(prose_wrapped)
+    assert len(parsed_prose.five_line_summary) == 5
+
     with pytest.raises(AIInvalidResponseError):
         parse_study_pack_json("not json at all")
 

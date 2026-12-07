@@ -85,7 +85,7 @@ copy .env.example .env
 
    ```env
    GEMINI_API_KEY=your_real_gemini_api_key_here
-   GEMINI_MODEL=gemini-2.5-flash
+   GEMINI_MODEL=gemini-3.5-flash-lite
    ALLOWED_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
    ```
 
